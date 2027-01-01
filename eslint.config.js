@@ -1,46 +1,21 @@
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
-import { FlatCompat } from "@eslint/eslintrc";
+import { defineConfig } from "eslint/config";
 import js from "@eslint/js";
-import path from "path";
+import tseslint from "typescript-eslint";
 
-import { fileURLToPath } from "url";
-
-// mimic CommonJS variables -- not needed if using CommonJS
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const compat = new FlatCompat({ resolvePluginsRelativeTo: __dirname });
-
-/** @type {Linter.FlatConfig[]} */
-const config = [
-  {
-    ignores: ["**/*.test-d.ts"],
-  },
+export default defineConfig([
+  { ignores: ["dist/**"] },
   js.configs.recommended,
-  // or translate an entire eslintrc style config!
-  ...compat.config({
-    extends: ["plugin:@typescript-eslint/recommended-type-checked"],
-    plugins: ["@typescript-eslint"],
-    parser: "@typescript-eslint/parser",
-    parserOptions: {
-      project: "./tsconfig.eslint.json",
-      tsconfigRootDir: __dirname,
+  {
+    files: ["**/*.ts"],
+    extends: tseslint.configs.recommendedTypeChecked,
+    languageOptions: {
+      parserOptions: { project: "./tsconfig.eslint.json", tsconfigRootDir: import.meta.dirname },
     },
     rules: {
       "@typescript-eslint/no-unsafe-assignment": "off",
       "@typescript-eslint/no-unsafe-call": "off",
       "@typescript-eslint/no-unsafe-member-access": "off",
     },
-  }),
-  {
-    files: ["**/*.test-d.ts"],
-    rules: {
-      "@typescript-eslint/ban-ts-comment": "off",
-    },
   },
-];
-
-export default config;
+  { files: ["**/*.test-d.ts"], rules: { "@typescript-eslint/ban-ts-comment": "off" } },
+]);

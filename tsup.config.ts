@@ -6,6 +6,8 @@ export default defineConfig({
   format: ["cjs", "esm"],
   clean: true,
   sourcemap: true,
-  legacyOutput: true,
+  outExtension({ format }) {
+    return { js: format === "cjs" ? ".cjs" : ".js" };
+  },
   entryPoints: ["src/index.ts"],
 });
